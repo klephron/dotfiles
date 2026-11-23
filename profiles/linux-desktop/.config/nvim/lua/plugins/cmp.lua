@@ -15,13 +15,14 @@ return {
     local lspkind = require('lspkind')
     local protocol = require("vim.lsp.protocol")
 
-    -- Function implementations
-    local function has_words_before()
-      local line, col = utils.unpack(vim.api.nvim_win_get_cursor(0))
-      return col ~= 0 and vim.api.nvim_buf_get_lines(0, line - 1, line, true)[1]:sub(col, col):match("%s") == nil
+    -- has non-whitespace characters before the cursor on the same line
+    local function has_nonspace_before()
+      local _, col = utils.unpack(vim.api.nvim_win_get_cursor(0))
+      return col > 0
+        and vim.api.nvim_get_current_line():sub(col, col):match("%s") == nil
     end
 
-    local function cmp_complete_toggle()
+    local function cmp_menu_toggle()
       if not cmp.visible() then
         cmp.complete()
       else
@@ -29,52 +30,52 @@ return {
       end
     end
 
-    local function cmp_open_menu(fallback)
-      if not cmp.visible() then
-        cmp.complete()
-      end
+    local function cmp_menu_select_next()
+      cmp.select_next_item({ behavior = cmp.SelectBehavior.Select })
     end
 
-    local function cmp_select_next(fallback)
-      cmp_open_menu(fallback)
-      cmp.select_next_item()
-    end
-
-    local function cmp_select_prev(fallback)
-      cmp_open_menu(fallback)
-      cmp.select_prev_item()
+    local function cmp_menu_select_prev()
+      cmp.select_prev_item({ behavior = cmp.SelectBehavior.Select })
     end
 
     local function cmp_complete_intellij(fallback)
-      if cmp.visible() then
-        local entries = cmp.get_entries()
-        if #entries > 0 then
-          local first = entries[1]
-          local first_is_exact = first.exact
-          local first_item = first.completion_item
-          local first_kind = first_item.kind
-          local is_expand_or_jump = luasnip.expand_or_jumpable()
+      local visible = cmp.visible()
+      local expandable_or_jumpable = luasnip.expand_or_locally_jumpable()
 
-          cmp.confirm({
-            select = true
-          }, function()
-            if first_is_exact and
-              is_expand_or_jump and
-              first_kind ~= protocol.CompletionItemKind.Snippet
+      if not visible and not has_nonspace_before() then
+        return fallback()
+      end
+
+      if visible then
+        local entry = cmp.get_selected_entry() or cmp.get_entries()[1]
+
+        if entry then
+          local exact = entry.exact
+
+          local confirmed = cmp.confirm({ select = true }, function()
+            -- after completion is done both confirm an exact,
+            -- non-snippet completion and advance to the next snippet placeholder
+            local item = entry:get_completion_item()
+            local is_snippet =
+              item.kind == protocol.CompletionItemKind.Snippet
+              or item.insertTextFormat == protocol.InsertTextFormat.Snippet
+
+            if exact and not is_snippet
+              and luasnip.expand_or_locally_jumpable()
             then
               luasnip.expand_or_jump()
             end
           end)
-        else
-          fallback()
+
+          if confirmed then return end
         end
-      elseif luasnip.expand_or_jumpable() then
-        luasnip.expand_or_jump()
-      elseif not has_words_before() then
-        fallback()
-      else
-        cmp_open_menu(fallback)
       end
+
+      if expandable_or_jumpable then
+        return luasnip.expand_or_jump()
+      end
+
+      return fallback()
     end
 
     cmp.config.disable = true -- disable default mappings
@@ -82,32 +83,34 @@ return {
       enabled = function()
         return not vim.tbl_contains({ "TelescopePrompt" }, vim.bo.filetype)
       end,
+      preselect = cmp.PreselectMode.None,
+      completion = {
+        completeopt = "menu,menuone,noinsert",
+      },
       snippet = {
         expand = function(args) luasnip.lsp_expand(args.body) end,
       },
       mapping = {
         ["<Tab>"] = cmp.mapping(cmp_complete_intellij, { "i", "s" }),
         ['<CR>'] = cmp.mapping(cmp.mapping.confirm({ select = false }), { "i", "s" }),
-        ["<M-Space>"] = cmp.mapping(cmp.mapping.confirm { select = true }, { "i", "s" }),
+        ["<M-Space>"] = cmp.mapping(cmp.mapping.confirm({ select = true }), { "i", "s" }),
 
-        ["<C-n>"] = cmp.mapping(cmp_select_next, { "i", "s" }),
-        ["<C-p>"] = cmp.mapping(cmp_select_prev, { "i", "s" }),
+        ["<C-n>"] = cmp.mapping(cmp_menu_select_next, { "i", "s" }),
+        ["<C-p>"] = cmp.mapping(cmp_menu_select_prev, { "i", "s" }),
 
         ["<C-f>"] = cmp.mapping(cmp.mapping.scroll_docs(-1), { "i", "s" }),
         ["<C-d>"] = cmp.mapping(cmp.mapping.scroll_docs(1), { "i", "s" }),
 
-        ["<C-l>"] = cmp.mapping(cmp_complete_toggle, { "i" }),
-        ["<M-l>"] = cmp.mapping(cmp_complete_toggle, { "i" }),
+        ["<C-l>"] = cmp.mapping(cmp_menu_toggle, { "i" }),
+        ["<M-l>"] = cmp.mapping(cmp_menu_toggle, { "i" }),
 
         ["<C-q>"] = cmp.mapping { i = cmp.mapping.abort() },
         ["<M-q>"] = cmp.mapping { i = cmp.mapping.abort() },
       },
-      completion = {},
       window = {
         completion = cmp.config.window.bordered({ border = 'rounded' }),
         documentation = cmp.config.window.bordered({ border = 'rounded' }),
       },
-      preselect = cmp.PreselectMode.None,
       formatting = {
         fields = { "icon", "abbr", "menu" },
         format = lspkind.cmp_format({
