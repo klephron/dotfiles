@@ -19,7 +19,7 @@ return {
     local function has_nonspace_before()
       local _, col = utils.unpack(vim.api.nvim_win_get_cursor(0))
       return col > 0
-        and vim.api.nvim_get_current_line():sub(col, col):match("%s") == nil
+          and vim.api.nvim_get_current_line():sub(col, col):match("%s") == nil
     end
 
     local function cmp_menu_toggle()
@@ -57,11 +57,11 @@ return {
             -- non-snippet completion and advance to the next snippet placeholder
             local item = entry:get_completion_item()
             local is_snippet =
-              item.kind == protocol.CompletionItemKind.Snippet
-              or item.insertTextFormat == protocol.InsertTextFormat.Snippet
+                item.kind == protocol.CompletionItemKind.Snippet
+                or item.insertTextFormat == protocol.InsertTextFormat.Snippet
 
             if exact and not is_snippet
-              and luasnip.expand_or_locally_jumpable()
+                and luasnip.expand_or_locally_jumpable()
             then
               luasnip.expand_or_jump()
             end
@@ -106,6 +106,7 @@ return {
 
         ["<C-q>"] = cmp.mapping { i = cmp.mapping.abort() },
         ["<A-q>"] = cmp.mapping { i = cmp.mapping.abort() },
+        ["<A-k>"] = cmp.mapping { i = cmp.mapping.abort() },
       },
       window = {
         completion = cmp.config.window.bordered({ border = 'rounded' }),
