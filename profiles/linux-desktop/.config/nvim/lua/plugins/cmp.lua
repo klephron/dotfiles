@@ -93,7 +93,7 @@ return {
       mapping = {
         ["<Tab>"] = cmp.mapping(cmp_complete_intellij, { "i", "s" }),
         ['<CR>'] = cmp.mapping(cmp.mapping.confirm({ select = false }), { "i", "s" }),
-        ["<M-Space>"] = cmp.mapping(cmp.mapping.confirm({ select = true }), { "i", "s" }),
+        ["<A-Space>"] = cmp.mapping(cmp.mapping.confirm({ select = true }), { "i", "s" }),
 
         ["<C-n>"] = cmp.mapping(cmp_menu_select_next, { "i", "s" }),
         ["<C-p>"] = cmp.mapping(cmp_menu_select_prev, { "i", "s" }),
@@ -102,10 +102,10 @@ return {
         ["<C-d>"] = cmp.mapping(cmp.mapping.scroll_docs(1), { "i", "s" }),
 
         ["<C-l>"] = cmp.mapping(cmp_menu_toggle, { "i" }),
-        ["<M-l>"] = cmp.mapping(cmp_menu_toggle, { "i" }),
+        ["<A-l>"] = cmp.mapping(cmp_menu_toggle, { "i" }),
 
         ["<C-q>"] = cmp.mapping { i = cmp.mapping.abort() },
-        ["<M-q>"] = cmp.mapping { i = cmp.mapping.abort() },
+        ["<A-q>"] = cmp.mapping { i = cmp.mapping.abort() },
       },
       window = {
         completion = cmp.config.window.bordered({ border = 'rounded' }),

@@ -10,7 +10,7 @@ return {
     autopairs.setup({
       check_ts = false,
       fast_wrap = {
-        map = "<M-e>",
+        map = "<A-e>",
         chars = { "{", "[", "(", '"', "'" },
         pattern = string.gsub([[ [%'%"%)%>%]%)%}%,] ]], "%s+", ""),
         keys = "qwertyuiopzxcvbnmasdfghjkl",
