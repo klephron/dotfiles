@@ -78,6 +78,11 @@ return {
       return fallback()
     end
 
+    local function cmp_abort_fallback(fallback)
+      cmp.abort()
+      fallback()
+    end
+
     cmp.config.disable = true -- disable default mappings
     cmp.setup({
       enabled = function()
@@ -92,8 +97,7 @@ return {
       },
       mapping = {
         ["<Tab>"] = cmp.mapping(cmp_complete_intellij, { "i", "s" }),
-        ['<CR>'] = cmp.mapping(cmp.mapping.confirm({ select = false }), { "i", "s" }),
-        ["<A-Space>"] = cmp.mapping(cmp.mapping.confirm({ select = true }), { "i", "s" }),
+        ["<CR>"] = cmp.mapping(cmp_abort_fallback, { "i" }),
 
         ["<C-n>"] = cmp.mapping(cmp_menu_select_next, { "i", "s" }),
         ["<C-p>"] = cmp.mapping(cmp_menu_select_prev, { "i", "s" }),
