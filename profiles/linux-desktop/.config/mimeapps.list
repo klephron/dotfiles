@@ -29,6 +29,7 @@ x-scheme-handler/mailto=userapp-Thunderbird-31O9R3.desktop;
 x-scheme-handler/mid=userapp-Thunderbird-31O9R3.desktop;
 message/rfc822=userapp-Thunderbird-31O9R3.desktop;
 x-scheme-handler/net.thunderbird=userapp-Thunderbird-YMP7R3.desktop;
+image/tiff=qimgv.desktop;
 
 [Default Applications]
 /* application/pdf=org.pwmt.zathura.desktop */
@@ -74,3 +75,4 @@ x-scheme-handler/mid=userapp-Thunderbird-31O9R3.desktop
 message/rfc822=userapp-Thunderbird-31O9R3.desktop
 x-scheme-handler/net.thunderbird=userapp-Thunderbird-YMP7R3.desktop
 x-scheme-handler/throne=throne-url-handler.desktop
+image/tiff=qimgv.desktop
