@@ -2,19 +2,20 @@
 
 set -euo pipefail
 
-if (( $# != 2 )); then
+if (( $# < 2 )); then
   cat >&2 <<EOF
-Usage: $0 <src> <dst>
+Usage: $0 <src> <dst> [rsync options...]
 
 Examples:
-  $0 "\$HOME/.ssh/" "lan-srv:\$HOME/.ssh/"  # Push
-  $0 "lan-srv:\$HOME/.ssh/" "\$HOME/.ssh/"  # Pull
+  $0 "\$HOME/.ssh/" "lan-srv:\$HOME/.ssh/"
+  $0 "lan-srv:\$HOME/.ssh/" "\$HOME/.ssh/" --dry-run
 EOF
   exit 1
 fi
 
 src="$1"
 dst="$2"
+shift 2
 
 rsync -aHAX --numeric-ids -i --progress --delete \
     --exclude="/agent/" \
@@ -23,4 +24,5 @@ rsync -aHAX --numeric-ids -i --progress --delete \
     --exclude="/sockets/" \
     --exclude="/known_hosts" \
     --exclude="/known_hosts.old" \
+    "$@" \
     -- "$src" "$dst"
