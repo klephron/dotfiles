@@ -1,0 +1,26 @@
+#!/usr/bin/env bash
+
+set -euo pipefail
+
+if (( $# != 2 )); then
+  cat >&2 <<EOF
+Usage: $0 <src> <dst>
+
+Examples:
+  $0 "\$HOME/.ssh/" "lan-srv:\$HOME/.ssh/"  # Push
+  $0 "lan-srv:\$HOME/.ssh/" "\$HOME/.ssh/"  # Pull
+EOF
+  exit 1
+fi
+
+src="$1"
+dst="$2"
+
+rsync -aHAX --numeric-ids -i --progress --delete \
+    --exclude="/agent/" \
+    --exclude="/authorized_keys" \
+    --exclude="/config.d/local/" \
+    --exclude="/sockets/" \
+    --exclude="/known_hosts" \
+    --exclude="/known_hosts.old" \
+    -- "$src" "$dst"
