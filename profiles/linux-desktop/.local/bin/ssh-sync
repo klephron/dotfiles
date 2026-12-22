@@ -17,7 +17,7 @@ src="$1"
 dst="$2"
 shift 2
 
-rsync -aHAX --numeric-ids -i --progress --delete \
+rsync -aHAX --numeric-ids -i --progress \
     --exclude="/agent/" \
     --exclude="/authorized_keys" \
     --exclude="/config.d/local/" \
