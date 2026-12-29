@@ -2,36 +2,32 @@
 
 set -euo pipefail
 
-root=$(git rev-parse --show-toplevel)
-profile=${1:-"linux-cli"}
+root=$(git -C "$(dirname "${BASH_SOURCE[0]}")" rev-parse --show-toplevel)
+profile=${1:-linux-cli}
 
-profile_dir="$root/profiles/${profile}"
+cd "$root"
 
-. $profile_dir/.xdgenv
+source "profiles/$profile/.xdgenv"
 
-make install/${profile}
+if ! command -v make >/dev/null 2>&1; then
+  echo "Error: make is not installed." >&2
+  exit 1
+fi
 
-# add $cmd to the first line of $HOME/.profile file
-if [[ -h "$HOME/.pprofile" ]]; then
-  h_profile="$HOME/.profile"
-  cmd='. $HOME/.pprofile'
+make "install/$profile"
 
-  if [[ -s "$h_profile" ]]; then
-    grep -qxF "$cmd" "$h_profile" || sed -i "1i$cmd" "$h_profile"
-  else
-    echo "$cmd" > "$h_profile"
+# Prepend $source_cmd to $profile_file if missing.
+if [[ -L "$HOME/.pprofile" ]]; then
+  profile_file="$HOME/.profile"
+  source_cmd='. "$HOME/.pprofile"'
+
+  if [[ ! -s "$profile_file" ]]; then
+    printf '%s\n' "$source_cmd" > "$profile_file"
+  elif ! grep -Fxq "$source_cmd" "$profile_file"; then
+    sed -i "1i$source_cmd" "$profile_file"
   fi
 fi
 
-# set zsh as login shell
-if command -v sudo &> /dev/null; then
-  sudo chsh -s $(which zsh) $(whoami)
-else
-  chsh -s $(which zsh) $(whoami)
-fi
-
-$(which zsh)
-
 if command -v xdg-user-dirs-update >/dev/null 2>&1; then
-  "$root/scripts/xdg-user-dirs-sync.sh"
+  ./scripts/xdg-user-dirs-sync.sh
 fi
