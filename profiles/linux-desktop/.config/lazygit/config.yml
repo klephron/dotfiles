@@ -2,3 +2,6 @@ git:
   diffRenderers:
     - type: rawGit
     - type: builtin
+
+gui:
+  separateStagedAndUnstagedFiles: false

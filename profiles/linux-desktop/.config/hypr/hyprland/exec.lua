@@ -18,8 +18,39 @@ hl.on("hyprland.start", function()
   hl.exec_cmd("uwsm-app -s b -- hyprpaper")
   hl.exec_cmd("uwsm-app -s b -- nm-applet")
 
-  hl.exec_cmd("uwsm-app -- firefox", { workspace = 1 })
-  hl.exec_cmd("uwsm-app -- Telegram", { workspace = 2 })
-  hl.exec_cmd("uwsm-app -- throne", { workspace = 3 })
-  hl.exec_cmd("uwsm-app -- obsidian", { workspace = 4 })
+  -- WORKSPACES
+  local workspaces = {
+    [1] = {
+      "firefox",
+    },
+    [2] = {
+      "Telegram",
+    },
+    [3] = {
+      "kitty",
+      "keepassxc",
+      "pavucontrol",
+      "blueberry",
+    },
+    [4] = {
+      "obsidian",
+    },
+  }
+
+  for workspace, apps in pairs(workspaces) do
+    for index, app in ipairs(apps) do
+      local function launch()
+        hl.exec_cmd("uwsm-app -- " .. app, { workspace = workspace })
+      end
+
+      if index == 1 then
+        launch()
+      else
+        hl.timer(launch, {
+          timeout = (index - 1) * 1000,
+          type = "oneshot",
+        })
+      end
+    end
+  end
 end)
